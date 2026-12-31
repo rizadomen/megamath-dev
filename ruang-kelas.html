@@ -8,6 +8,9 @@
   <title>Ruang Kelas Online - Mega Math</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Firebase Compat (sesuaikan firebase-config.js / init jika sudah ada di repo) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <style>
     body { font-family: 'Nunito', sans-serif; }
   </style>
@@ -22,27 +25,89 @@
         <img src="favicon-megamath.png" alt="Mega Math" class="w-10 h-9 object-contain mix-blend-multiply">
         <div>
           <h1 class="text-base sm:text-lg font-extrabold text-slate-800">Ruang Kelas Online • Mega Math</h1>
-          <p class="text-[11px] font-bold text-orange-600">Google Meet • Sesi 90 Menit</p>
+          <p id="sub-header" class="text-[11px] font-bold text-orange-600">Google Meet • Kirim Link per Siswa</p>
         </div>
       </div>
-      <a href="guru.html"
+      <a href="guru.html" id="link-guru"
         class="text-xs font-extrabold px-3.5 py-2 rounded-xl border border-orange-200 text-orange-600 bg-white hover:bg-orange-50 transition">
         ← Kembali ke Guru
       </a>
     </div>
 
-    <!-- PANEL GOOGLE MEET -->
-    <section class="bg-white border-[1.5px] border-orange-100 shadow-lg shadow-orange-500/5 rounded-3xl p-5 sm:p-6 space-y-4 text-xs">
-      <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-emerald-800 font-semibold leading-relaxed">
-        Simpan satu link Google Meet untuk kelas/murid di browser ini. Nggak perlu setup SDK atau mikir kuota bulanan.
+    <!-- TAMPILAN KHUSUS SISWA (AKTIF JIKA ?role=siswa ATAU ?siswa=...) -->
+    <section id="panel-siswa-view" class="hidden bg-white border-[1.5px] border-orange-100 shadow-lg shadow-orange-500/5 rounded-3xl p-5 sm:p-6 space-y-4 text-xs">
+      <div class="p-4 rounded-2xl bg-orange-50/80 border border-orange-200 space-y-1">
+        <div class="text-[10px] font-extrabold uppercase tracking-wide text-orange-600">Kelas Aktif Untuk</div>
+        <div id="sv-nama-siswa" class="text-base font-extrabold text-slate-800">-</div>
+        <div id="sv-mapel" class="font-bold text-slate-500">-</div>
+      </div>
+      <a id="sv-btn-gabung" href="#" target="_blank" rel="noopener noreferrer"
+        class="block text-center w-full bg-gradient-to-br from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 text-white font-extrabold text-sm py-4 rounded-2xl shadow-md shadow-orange-500/25 transition opacity-50 pointer-events-none">
+        📹 Gabung Kelas Google Meet Sekarang
+      </a>
+      <p id="sv-info" class="text-center text-[11px] font-semibold text-slate-400">
+        Klik tombol di atas untuk membuka ruang kelas di tab baru.
+      </p>
+    </section>
+
+    <!-- PANEL GURU -->
+    <section id="panel-guru" class="bg-white border-[1.5px] border-orange-100 shadow-lg shadow-orange-500/5 rounded-3xl p-5 sm:p-6 space-y-4 text-xs">
+
+      <!-- PILIH SISWA -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="font-bold text-slate-700">Kirim Kelas ke Siswa</label>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-sync-firestore"
+              class="text-[11px] font-extrabold text-orange-600 hover:underline">
+              ↻ Sync Firestore
+            </button>
+            <button type="button" id="btn-toggle-tambah-siswa"
+              class="text-[11px] font-extrabold text-slate-600 hover:underline">
+              + Siswa Baru
+            </button>
+          </div>
+        </div>
+
+        <select id="select-siswa"
+          class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-orange-200 font-extrabold text-slate-800 focus:outline-none focus:border-orange-400">
+          <option value="">-- Pilih Siswa --</option>
+        </select>
+
+        <!-- FORM TAMBAH SISWA CEPAT -->
+        <div id="form-siswa-baru" class="hidden p-3.5 rounded-2xl bg-orange-50/60 border border-orange-200 space-y-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" id="new-siswa-nama" placeholder="Nama siswa (mis. Budi)"
+              class="px-3 py-2 rounded-xl bg-white border border-orange-200 font-bold text-slate-800 focus:outline-none">
+            <input type="text" id="new-siswa-kelas" placeholder="Kelas (mis. 6 SD)"
+              class="px-3 py-2 rounded-xl bg-white border border-orange-200 font-bold text-slate-800 focus:outline-none">
+          </div>
+          <div class="flex gap-2">
+            <input type="tel" id="new-siswa-wa" placeholder="No WA (mis. 081234567890)"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-orange-200 font-bold text-slate-800 focus:outline-none">
+            <button type="button" id="btn-simpan-siswa-baru"
+              class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold shrink-0">
+              Simpan
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div>
-        <label class="block font-bold text-slate-600 mb-1">Label / Nama Kelas (Opsional)</label>
-        <input type="text" id="input-label-gmeet" placeholder="Contoh: Kelas 5 SD - Matematika"
-          class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-orange-200 font-bold text-slate-800 focus:outline-none focus:border-orange-400">
+      <!-- DETAIL PENERIMA -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">No. WhatsApp Siswa</label>
+          <input type="tel" id="input-wa-siswa" placeholder="08xxxxxxxxxx / 628..."
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-orange-200 font-bold text-slate-800 focus:outline-none focus:border-orange-400">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Topik / Sesi</label>
+          <input type="text" id="input-topik" placeholder="Contoh: Pecahan (90 Menit)"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-orange-200 font-bold text-slate-800 focus:outline-none focus:border-orange-400">
+        </div>
       </div>
 
+      <!-- LINK GOOGLE MEET -->
       <div>
         <div class="flex items-center justify-between mb-1">
           <label class="font-bold text-slate-600">Link Google Meet</label>
@@ -54,58 +119,112 @@
         <div class="flex gap-2">
           <input type="url" id="input-gmeet-url" placeholder="https://meet.google.com/xxx-xxxx-xxx"
             class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-orange-200 font-bold text-slate-800 focus:outline-none focus:border-orange-400">
-          <button type="button" id="btn-simpan-gmeet"
+          <button type="button" id="btn-simpan-kelas"
             class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold shrink-0 transition">
             Simpan
           </button>
         </div>
-        <p id="status-simpan-gmeet" class="text-[11px] font-semibold text-slate-400 mt-1">
-          Tersimpan otomatis di perangkat ini.
+        <p id="status-simpan" class="text-[11px] font-semibold text-slate-400 mt-1">
+          Pilih siswa lalu simpan link agar tersimpan per siswa.
         </p>
       </div>
 
+      <!-- TOMBOL UTAMA -->
       <a id="btn-buka-gmeet" href="#" target="_blank" rel="noopener noreferrer"
         class="block text-center w-full bg-gradient-to-br from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 active:scale-[0.98] text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-md shadow-orange-500/25 transition opacity-50 pointer-events-none">
         📹 Buka Google Meet di Tab Baru ↗
       </a>
 
+      <!-- AKSI KIRIM KE SISWA -->
       <div class="border-t border-orange-100 pt-4 space-y-2">
-        <div class="font-bold text-slate-600">Bagikan ke Murid:</div>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="btn-salin-gmeet"
-            class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold transition">
-            📋 Salin Link
+        <div class="font-bold text-slate-600">Kirim ke Siswa Terpilih:</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" id="btn-wa-siswa"
+            class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold transition">
+            💬 Kirim ke WA Siswa
           </button>
-          <button type="button" id="btn-wa-gmeet"
-            class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold transition">
-            💬 Kirim via WA
+          <button type="button" id="btn-salin-pesan"
+            class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold transition">
+            📋 Salin Pesan
+          </button>
+          <button type="button" id="btn-salin-portal"
+            class="py-2.5 px-3 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-700 font-extrabold transition">
+            🔗 Link Siswa
           </button>
         </div>
       </div>
-    </section>
 
+    </section>
   </div>
 
   <script>
     (function() {
-      var KEY_URL = "megamath_gmeet_url";
-      var KEY_LABEL = "megamath_gmeet_label";
+      var KEY_SISWA = "megamath_siswa_list_v1";
+      var KEY_ASSIGN = "megamath_kelas_assign_v1";
 
-      var inputLabel = document.getElementById("input-label-gmeet");
+      var selectSiswa = document.getElementById("select-siswa");
+      var inputWa = document.getElementById("input-wa-siswa");
+      var inputTopik = document.getElementById("input-topik");
       var inputUrl = document.getElementById("input-gmeet-url");
       var btnBuka = document.getElementById("btn-buka-gmeet");
-      var statusEl = document.getElementById("status-simpan-gmeet");
-      var btnSalin = document.getElementById("btn-salin-gmeet");
+      var statusEl = document.getElementById("status-simpan");
+
+      var siswaList = [];
+      var assignments = loadJson(KEY_ASSIGN, {});
+
+      function loadJson(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveJson(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
 
       function setStatus(msg, cls) {
         statusEl.textContent = msg;
         statusEl.className = "text-[11px] mt-1 " + cls;
       }
 
-      function updateButton(url) {
-        var clean = String(url || "").trim();
-        if (clean && /^https?:\/\//i.test(clean)) {
-          btnBuka.href = clean;
+      function normalizeWa(raw) {
+        var digits = String(raw || "").replace(/\D/g, "");
+        if (!digits) return "";
+        if (digits.startsWith("0")) return "62" + digits.slice(1);
+        return digits;
+      }
+
+      function isValidUrl(url) {
+        return /^https?:\/\//i.test(String(url || "").trim());
+      }
+
+      function getDb() {
+        if (window.firebase && firebase.apps && firebase.apps.length && firebase.firestore) {
+          return firebase.firestore();
+        }
+        return null;
+      }
+
+      function renderSelectSiswa(selectedId) {
+        var prev = selectedId || selectSiswa.value;
+        selectSiswa.innerHTML = '<option value="">-- Pilih Siswa --</option>';
+        siswaList.forEach(function(s) {
+          var opt = document.createElement("option");
+          opt.value = s.id;
+          opt.textContent = s.nama + (s.kelas ? " (" + s.kelas + ")" : "");
+          selectSiswa.appendChild(opt);
+        });
+        if (prev && siswaList.some(function(s) { return s.id === prev; })) {
+          selectSiswa.value = prev;
+        }
+      }
+
+      function updateMeetButton(url) {
+        if (isValidUrl(url)) {
+          btnBuka.href = url.trim();
           btnBuka.classList.remove("opacity-50", "pointer-events-none");
         } else {
           btnBuka.href = "#";
@@ -113,49 +232,224 @@
         }
       }
 
-      var savedUrl = localStorage.getItem(KEY_URL) || "";
-      var savedLabel = localStorage.getItem(KEY_LABEL) || "";
-      if (savedLabel) inputLabel.value = savedLabel;
-      if (savedUrl) {
-        inputUrl.value = savedUrl;
-        updateButton(savedUrl);
-        setStatus("Link tersimpan siap dipakai.", "font-bold text-emerald-600");
+      function applySelectedSiswa() {
+        var id = selectSiswa.value;
+        var s = siswaList.find(function(item) { return item.id === id; });
+        var data = assignments[id] || {};
+
+        inputWa.value = (s && s.wa) || data.wa || "";
+        inputTopik.value = data.topik || (s && s.kelas ? "Kelas " + s.kelas + " (90 Menit)" : "");
+        inputUrl.value = data.meetUrl || "";
+        updateMeetButton(inputUrl.value);
+
+        if (id && data.meetUrl) {
+          setStatus("Link tersimpan untuk " + (s ? s.nama : "siswa terpilih") + ".", "font-bold text-emerald-600");
+        } else {
+          setStatus("Pilih siswa lalu simpan link agar tersimpan per siswa.", "font-semibold text-slate-400");
+        }
       }
 
-      inputUrl.addEventListener("input", function() {
-        updateButton(inputUrl.value);
-      });
+      function buildPortalLink(siswaId) {
+        var base = window.location.origin + window.location.pathname;
+        var q = "?role=siswa";
+        if (siswaId) q += "&siswa=" + encodeURIComponent(siswaId);
+        return base + q;
+      }
 
-      document.getElementById("btn-simpan-gmeet").addEventListener("click", function() {
-        var url = String(inputUrl.value || "").trim();
-        var label = String(inputLabel.value || "").trim();
-        if (!url || !/^https?:\/\//i.test(url)) {
-          setStatus("Masukkan link valid diawali https://meet.google.com/...", "font-bold text-rose-500");
+      function buildPesan() {
+        var id = selectSiswa.value;
+        var s = siswaList.find(function(item) { return item.id === id; });
+        var nama = s ? s.nama : "Kakak";
+        var topik = (inputTopik.value || "Ruang Kelas Online Mega Math").trim();
+        var url = (inputUrl.value || "").trim();
+        var portal = buildPortalLink(id);
+
+        return "Halo " + nama + "! Kelas Mega Math (" + topik + ") sudah siap.\n" +
+          "Link Google Meet (klik langsung): " + url +
+          (id ? "\nHalaman kelas siswa: " + portal : "");
+      }
+
+      function syncFromFirestore(cb) {
+        var db = getDb();
+        if (!db) {
+          if (cb) cb(false);
           return;
         }
-        localStorage.setItem(KEY_URL, url);
-        localStorage.setItem(KEY_LABEL, label);
-        updateButton(url);
-        setStatus("✓ Link berhasil disimpan.", "font-bold text-emerald-600");
+        db.collection("siswa").get().then(function(snap) {
+          var list = [];
+          snap.forEach(function(doc) {
+            var d = doc.data() || {};
+            list.push({
+              id: doc.id,
+              nama: d.nama || d.name || "Siswa",
+              kelas: d.kelas || d.jenjang || "",
+              wa: d.wa || d.noWa || d.phone || "",
+              meetUrl: d.meetUrl || ""
+            });
+          });
+          if (list.length) {
+            list.sort(function(a, b) { return a.nama.localeCompare(b.nama, "id"); });
+            siswaList = list;
+            saveJson(KEY_SISWA, siswaList);
+            list.forEach(function(item) {
+              if (item.meetUrl) {
+                assignments[item.id] = Object.assign({}, assignments[item.id], {
+                  meetUrl: item.meetUrl,
+                  wa: item.wa || (assignments[item.id] && assignments[item.id].wa) || ""
+                });
+              }
+            });
+            saveJson(KEY_ASSIGN, assignments);
+            renderSelectSiswa();
+            applySelectedSiswa();
+          }
+          if (cb) cb(true);
+        }).catch(function() {
+          if (cb) cb(false);
+        });
+      }
+
+      function saveAssignmentToFirestore(id, payload) {
+        var db = getDb();
+        if (!db || !id) return;
+        db.collection("siswa").doc(id).set({
+          meetUrl: payload.meetUrl,
+          kelasTopik: payload.topik,
+          wa: payload.wa,
+          meetUpdatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(function() {});
+      }
+
+      // Toggle form tambah siswa baru
+      document.getElementById("btn-toggle-tambah-siswa").addEventListener("click", function() {
+        document.getElementById("form-siswa-baru").classList.toggle("hidden");
       });
 
-      btnSalin.addEventListener("click", function() {
-        var url = String(inputUrl.value || "").trim();
-        if (!url) return;
-        navigator.clipboard.writeText(url).then(function() {
-          btnSalin.textContent = "✓ Tersalin";
-          setTimeout(function() { btnSalin.textContent = "📋 Salin Link"; }, 1600);
+      document.getElementById("btn-simpan-siswa-baru").addEventListener("click", function() {
+        var nama = document.getElementById("new-siswa-nama").value.trim();
+        var kelas = document.getElementById("new-siswa-kelas").value.trim();
+        var wa = document.getElementById("new-siswa-wa").value.trim();
+        if (!nama) return;
+
+        var id = "s_" + Date.now();
+        var baru = { id: id, nama: nama, kelas: kelas, wa: wa };
+        siswaList.push(baru);
+        saveJson(KEY_SISWA, siswaList);
+        renderSelectSiswa(id);
+        applySelectedSiswa();
+
+        var db = getDb();
+        if (db) {
+          db.collection("siswa").doc(id).set({ nama: nama, kelas: kelas, wa: wa }, { merge: true }).catch(function() {});
+        }
+
+        document.getElementById("new-siswa-nama").value = "";
+        document.getElementById("new-siswa-kelas").value = "";
+        document.getElementById("new-siswa-wa").value = "";
+        document.getElementById("form-siswa-baru").classList.add("hidden");
+      });
+
+      document.getElementById("btn-sync-firestore").addEventListener("click", function() {
+        setStatus("Menyinkronkan data siswa...", "font-semibold text-orange-600");
+        syncFromFirestore(function(ok) {
+          setStatus(ok ? "✓ Data siswa tersinkron dari Firestore." : "Firestore belum aktif; memakai data lokal.", ok ? "font-bold text-emerald-600" : "font-semibold text-slate-400");
         });
       });
 
-      document.getElementById("btn-wa-gmeet").addEventListener("click", function() {
-        var url = String(inputUrl.value || "").trim();
-        var label = String(inputLabel.value || "").trim();
-        if (!url) return;
-        var judul = label ? " (" + label + ")" : "";
-        var pesan = "Halo! Link Google Meet ruang kelas online Mega Math" + judul + ":\n" + url;
-        window.open("https://wa.me/?text=" + encodeURIComponent(pesan), "_blank", "noopener,noreferrer");
+      selectSiswa.addEventListener("change", applySelectedSiswa);
+      inputUrl.addEventListener("input", function() { updateMeetButton(inputUrl.value); });
+
+      document.getElementById("btn-simpan-kelas").addEventListener("click", function() {
+        var id = selectSiswa.value;
+        var url = inputUrl.value.trim();
+        var wa = inputWa.value.trim();
+        var topik = inputTopik.value.trim();
+
+        if (!id) {
+          setStatus("Pilih siswa terlebih dahulu sebelum menyimpan.", "font-bold text-rose-500");
+          return;
+        }
+        if (!isValidUrl(url)) {
+          setStatus("Masukkan link Google Meet yang valid (https://...).", "font-bold text-rose-500");
+          return;
+        }
+
+        var payload = { meetUrl: url, wa: wa, topik: topik };
+        assignments[id] = payload;
+        saveJson(KEY_ASSIGN, assignments);
+        saveAssignmentToFirestore(id, payload);
+        updateMeetButton(url);
+        setStatus("✓ Link kelas tersimpan untuk siswa terpilih.", "font-bold text-emerald-600");
       });
+
+      document.getElementById("btn-wa-siswa").addEventListener("click", function() {
+        var url = inputUrl.value.trim();
+        if (!isValidUrl(url)) {
+          setStatus("Isi link Google Meet terlebih dahulu.", "font-bold text-rose-500");
+          return;
+        }
+        var wa = normalizeWa(inputWa.value);
+        var text = encodeURIComponent(buildPesan());
+        var target = wa ? ("https://wa.me/" + wa + "?text=" + text) : ("https://wa.me/?text=" + text);
+        window.open(target, "_blank", "noopener,noreferrer");
+      });
+
+      document.getElementById("btn-salin-pesan").addEventListener("click", function() {
+        var url = inputUrl.value.trim();
+        if (!isValidUrl(url)) return;
+        navigator.clipboard.writeText(buildPesan());
+        setStatus("✓ Pesan undangan tersalin.", "font-bold text-emerald-600");
+      });
+
+      document.getElementById("btn-salin-portal").addEventListener("click", function() {
+        var id = selectSiswa.value;
+        if (!id) {
+          setStatus("Pilih siswa untuk menyalin link portal siswa.", "font-bold text-rose-500");
+          return;
+        }
+        navigator.clipboard.writeText(buildPortalLink(id));
+        setStatus("✓ Link halaman kelas siswa tersalin.", "font-bold text-emerald-600");
+      });
+
+      // Inisialisasi
+      siswaList = loadJson(KEY_SISWA, []);
+      renderSelectSiswa();
+
+      var params = new URLSearchParams(window.location.search);
+      var role = params.get("role");
+      var siswaParam = params.get("siswa");
+
+      if (siswaParam && siswaList.some(function(s) { return s.id === siswaParam; })) {
+        selectSiswa.value = siswaParam;
+      }
+
+      function renderStudentView() {
+        if (role !== "siswa" && !siswaParam) return;
+        document.getElementById("panel-guru").classList.add("hidden");
+        document.getElementById("panel-siswa-view").classList.remove("hidden");
+        document.getElementById("link-guru").classList.add("hidden");
+        document.getElementById("sub-header").textContent = "Portal Kelas Siswa";
+
+        var s = siswaList.find(function(item) { return item.id === siswaParam; });
+        var data = assignments[siswaParam] || {};
+        var url = data.meetUrl || (s && s.meetUrl) || "";
+
+        document.getElementById("sv-nama-siswa").textContent = s ? s.nama : (siswaParam || "Siswa Mega Math");
+        document.getElementById("sv-mapel").textContent = data.topik || (s && s.kelas ? "Kelas " + s.kelas : "Sesi Belajar 90 Menit");
+
+        var btnGabung = document.getElementById("sv-btn-gabung");
+        if (isValidUrl(url)) {
+          btnGabung.href = url;
+          btnGabung.classList.remove("opacity-50", "pointer-events-none");
+          document.getElementById("sv-info").textContent = "Link kelas sudah siap. Klik tombol di atas untuk masuk.";
+        } else {
+          document.getElementById("sv-info").textContent = "Link kelas belum diatur oleh guru.";
+        }
+      }
+
+      applySelectedSiswa();
+      renderStudentView();
+      syncFromFirestore(function() { renderStudentView(); });
     })();
   </script>
 </body>
