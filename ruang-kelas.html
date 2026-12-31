@@ -5,18 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#FB923C">
   <link rel="icon" type="image/png" href="favicon-megamath.png">
-  <title>Ruang Kelas Online (ZEGOCLOUD) - Mega Math</title>
+  <title>Ruang Kelas Online - Mega Math</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <!-- ZEGOCLOUD Prebuilt Video Conference Kit -->
-  <script src="https://unpkg.com/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js"></script>
   <style>
     body { font-family: 'Nunito', sans-serif; }
   </style>
 </head>
 <body class="min-h-screen bg-[#FFFDF9] text-slate-800 px-3 py-4 sm:p-6">
 
-  <div class="max-w-6xl mx-auto space-y-4">
+  <div class="max-w-xl mx-auto space-y-4">
 
     <!-- HEADER -->
     <div class="bg-white border-[1.5px] border-orange-100 shadow-lg shadow-orange-500/5 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
@@ -24,7 +22,7 @@
         <img src="favicon-megamath.png" alt="Mega Math" class="w-10 h-9 object-contain mix-blend-multiply">
         <div>
           <h1 class="text-base sm:text-lg font-extrabold text-slate-800">Ruang Kelas Online • Mega Math</h1>
-          <p id="status-room" class="text-[11px] font-bold text-orange-600">ZEGOCLOUD Prebuilt • Siap untuk sesi 90 menit</p>
+          <p class="text-[11px] font-bold text-orange-600">Google Meet • Sesi 90 Menit</p>
         </div>
       </div>
       <a href="guru.html"
@@ -33,201 +31,131 @@
       </a>
     </div>
 
-    <!-- PANEL SETUP -->
-    <div id="panel-setup" class="bg-white border-[1.5px] border-orange-100 shadow-lg shadow-orange-500/5 rounded-3xl p-5 sm:p-6 max-w-xl mx-auto space-y-4 text-xs">
-      <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold leading-relaxed">
-        ⚠️ <strong>Catatan Keamanan:</strong> Untuk rilis publik di GitHub Pages, hindari menaruh <code>ServerSecret</code> di kode HTML. Pakai <strong>Kit Token</strong> dari backend/endpoint aman (atau isi manual di perangkat guru saat uji coba).
+    <!-- PANEL GOOGLE MEET -->
+    <section class="bg-white border-[1.5px] border-orange-100 shadow-lg shadow-orange-500/5 rounded-3xl p-5 sm:p-6 space-y-4 text-xs">
+      <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-emerald-800 font-semibold leading-relaxed">
+        Simpan satu link Google Meet untuk kelas/murid di browser ini. Nggak perlu setup SDK atau mikir kuota bulanan.
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block font-bold text-slate-600 mb-1">AppID ZEGOCLOUD (Angka)</label>
-          <input type="number" id="input-app-id" placeholder="Contoh: 123456789"
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-orange-200 font-bold text-slate-800 focus:outline-none focus:border-orange-400">
-        </div>
-        <div>
-          <label class="block font-bold text-slate-600 mb-1">Kode Room Kelas</label>
-          <input type="text" id="input-room" placeholder="Contoh: 2026001"
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-orange-200 font-extrabold text-slate-800 focus:outline-none focus:border-orange-400">
-        </div>
+      <div>
+        <label class="block font-bold text-slate-600 mb-1">Label / Nama Kelas (Opsional)</label>
+        <input type="text" id="input-label-gmeet" placeholder="Contoh: Kelas 5 SD - Matematika"
+          class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-orange-200 font-bold text-slate-800 focus:outline-none focus:border-orange-400">
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block font-bold text-slate-600 mb-1">Nama Tampilan</label>
-          <input type="text" id="input-nama" placeholder="Contoh: Kak Fery / Siswa 5 SD"
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-orange-200 font-bold text-slate-800 focus:outline-none focus:border-orange-400">
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="font-bold text-slate-600">Link Google Meet</label>
+          <a href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer"
+            class="text-[11px] font-extrabold text-orange-600 hover:underline">
+            + Buat Link Meet Baru ↗
+          </a>
         </div>
-        <div>
-          <label class="block font-bold text-slate-600 mb-1">Kit Token (Dari Backend / Uji Coba)</label>
-          <input type="password" id="input-kit-token" placeholder="Tempel kitToken..."
-            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-orange-200 font-bold text-slate-800 focus:outline-none focus:border-orange-400">
-        </div>
-      </div>
-
-      <div class="flex items-center justify-between gap-2 pt-1">
-        <button type="button" id="btn-simpan-cfg"
-          class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold transition">
-          Simpan di Browser Ini
-        </button>
-        <button type="button" id="btn-mulai-zego"
-          class="flex-1 bg-gradient-to-br from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 text-white font-extrabold text-sm py-3 rounded-2xl shadow-md shadow-orange-500/25 transition">
-          🎥 Masuk Ruang Kelas
-        </button>
-      </div>
-
-      <!-- LINK UNDANGAN MURID -->
-      <div class="border-t border-orange-100 pt-3 space-y-2">
-        <div class="font-bold text-slate-600">Link Undangan Room untuk Murid:</div>
         <div class="flex gap-2">
-          <input type="text" id="input-link-murid" readonly
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-700 text-[11px]">
-          <button type="button" id="btn-salin-link"
-            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold shrink-0 transition">
-            Salin
+          <input type="url" id="input-gmeet-url" placeholder="https://meet.google.com/xxx-xxxx-xxx"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-orange-200 font-bold text-slate-800 focus:outline-none focus:border-orange-400">
+          <button type="button" id="btn-simpan-gmeet"
+            class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold shrink-0 transition">
+            Simpan
+          </button>
+        </div>
+        <p id="status-simpan-gmeet" class="text-[11px] font-semibold text-slate-400 mt-1">
+          Tersimpan otomatis di perangkat ini.
+        </p>
+      </div>
+
+      <a id="btn-buka-gmeet" href="#" target="_blank" rel="noopener noreferrer"
+        class="block text-center w-full bg-gradient-to-br from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 active:scale-[0.98] text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-md shadow-orange-500/25 transition opacity-50 pointer-events-none">
+        📹 Buka Google Meet di Tab Baru ↗
+      </a>
+
+      <div class="border-t border-orange-100 pt-4 space-y-2">
+        <div class="font-bold text-slate-600">Bagikan ke Murid:</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-salin-gmeet"
+            class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold transition">
+            📋 Salin Link
+          </button>
+          <button type="button" id="btn-wa-gmeet"
+            class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold transition">
+            💬 Kirim via WA
           </button>
         </div>
       </div>
-    </div>
-
-    <!-- CONTAINER VIDEO -->
-    <div id="panel-video" class="hidden space-y-3">
-      <div class="bg-white border-[1.5px] border-orange-200 rounded-3xl p-2 shadow-lg">
-        <div id="zego-root" class="w-full h-[76vh] min-h-[480px] rounded-2xl overflow-hidden bg-slate-900"></div>
-      </div>
-      <div class="flex justify-end">
-        <button type="button" id="btn-keluar-zego"
-          class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-extrabold text-xs transition">
-          Akhiri Sesi &amp; Kembali ke Setup
-        </button>
-      </div>
-    </div>
+    </section>
 
   </div>
 
   <script>
     (function() {
-      var CFG_KEY = "megamath_zego_cfg";
-      var zegoInstance = null;
+      var KEY_URL = "megamath_gmeet_url";
+      var KEY_LABEL = "megamath_gmeet_label";
 
-      var inputAppId = document.getElementById("input-app-id");
-      var inputRoom = document.getElementById("input-room");
-      var inputNama = document.getElementById("input-nama");
-      var inputToken = document.getElementById("input-kit-token");
-      var inputLink = document.getElementById("input-link-murid");
+      var inputLabel = document.getElementById("input-label-gmeet");
+      var inputUrl = document.getElementById("input-gmeet-url");
+      var btnBuka = document.getElementById("btn-buka-gmeet");
+      var statusEl = document.getElementById("status-simpan-gmeet");
+      var btnSalin = document.getElementById("btn-salin-gmeet");
 
-      function bersihkanKode(raw) {
-        return String(raw || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+      function setStatus(msg, cls) {
+        statusEl.textContent = msg;
+        statusEl.className = "text-[11px] mt-1 " + cls;
       }
 
-      function updateInviteLink() {
-        var room = bersihkanKode(inputRoom.value);
-        var appId = String(inputAppId.value || "").trim();
-        if (!room) {
-          inputLink.value = "";
-          return;
+      function updateButton(url) {
+        var clean = String(url || "").trim();
+        if (clean && /^https?:\/\//i.test(clean)) {
+          btnBuka.href = clean;
+          btnBuka.classList.remove("opacity-50", "pointer-events-none");
+        } else {
+          btnBuka.href = "#";
+          btnBuka.classList.add("opacity-50", "pointer-events-none");
         }
-        var url = window.location.origin + window.location.pathname + "?room=" + encodeURIComponent(room);
-        if (appId) url += "&appId=" + encodeURIComponent(appId);
-        inputLink.value = url;
       }
 
-      function loadCfg() {
-        try {
-          var raw = localStorage.getItem(CFG_KEY);
-          if (raw) {
-            var cfg = JSON.parse(raw);
-            if (cfg.appId) inputAppId.value = cfg.appId;
-            if (cfg.room) inputRoom.value = cfg.room;
-            if (cfg.nama) inputNama.value = cfg.nama;
-            if (cfg.token) inputToken.value = cfg.token;
-          }
-        } catch (e) {}
-
-        var params = new URLSearchParams(window.location.search);
-        if (params.get("room")) inputRoom.value = bersihkanKode(params.get("room"));
-        if (params.get("appId")) inputAppId.value = params.get("appId").replace(/\D/g, "");
-        if (!inputRoom.value) inputRoom.value = "2026001";
-        updateInviteLink();
+      var savedUrl = localStorage.getItem(KEY_URL) || "";
+      var savedLabel = localStorage.getItem(KEY_LABEL) || "";
+      if (savedLabel) inputLabel.value = savedLabel;
+      if (savedUrl) {
+        inputUrl.value = savedUrl;
+        updateButton(savedUrl);
+        setStatus("Link tersimpan siap dipakai.", "font-bold text-emerald-600");
       }
 
-      document.getElementById("btn-simpan-cfg").addEventListener("click", function() {
-        localStorage.setItem(CFG_KEY, JSON.stringify({
-          appId: String(inputAppId.value || "").trim(),
-          room: bersihkanKode(inputRoom.value),
-          nama: String(inputNama.value || "").trim(),
-          token: String(inputToken.value || "").trim()
-        }));
-        updateInviteLink();
-        alert("Konfigurasi ZEGOCLOUD tersimpan di browser ini.");
+      inputUrl.addEventListener("input", function() {
+        updateButton(inputUrl.value);
       });
 
-      inputRoom.addEventListener("input", updateInviteLink);
-      inputAppId.addEventListener("input", updateInviteLink);
-
-      document.getElementById("btn-salin-link").addEventListener("click", function() {
-        if (!inputLink.value) return;
-        navigator.clipboard.writeText(inputLink.value);
+      document.getElementById("btn-simpan-gmeet").addEventListener("click", function() {
+        var url = String(inputUrl.value || "").trim();
+        var label = String(inputLabel.value || "").trim();
+        if (!url || !/^https?:\/\//i.test(url)) {
+          setStatus("Masukkan link valid diawali https://meet.google.com/...", "font-bold text-rose-500");
+          return;
+        }
+        localStorage.setItem(KEY_URL, url);
+        localStorage.setItem(KEY_LABEL, label);
+        updateButton(url);
+        setStatus("✓ Link berhasil disimpan.", "font-bold text-emerald-600");
       });
 
-      document.getElementById("btn-mulai-zego").addEventListener("click", function() {
-        var appId = parseInt(inputAppId.value, 10);
-        var roomId = bersihkanKode(inputRoom.value);
-        var userName = String(inputNama.value || "").trim() || "Peserta Mega Math";
-        var kitToken = String(inputToken.value || "").trim();
-
-        if (!appId || !roomId || !kitToken) {
-          alert("Lengkapi AppID, Kode Room, dan Kit Token terlebih dahulu.");
-          return;
-        }
-        if (!window.ZegoUIKitPrebuilt) {
-          alert("SDK ZEGOCLOUD belum termuat. Cek koneksi internet.");
-          return;
-        }
-
-        var userId = "mm_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-
-        document.getElementById("panel-setup").classList.add("hidden");
-        document.getElementById("panel-video").classList.remove("hidden");
-        document.getElementById("status-room").textContent = "Room Aktif: " + roomId;
-
-        var root = document.getElementById("zego-root");
-        root.innerHTML = "";
-
-        zegoInstance = ZegoUIKitPrebuilt.create(kitToken);
-        zegoInstance.joinRoom({
-          container: root,
-          sharedLinks: [
-            {
-              name: "Link Undangan Mega Math",
-              url: inputLink.value || window.location.href
-            }
-          ],
-          scenario: {
-            mode: ZegoUIKitPrebuilt.OneONoneCall
-          },
-          showScreenSharingButton: true,
-          showPreJoinView: true,
-          turnOnMicrophoneWhenJoining: true,
-          turnOnCameraWhenJoining: true,
-          onLeaveRoom: function() {
-            keluarZego();
-          }
+      btnSalin.addEventListener("click", function() {
+        var url = String(inputUrl.value || "").trim();
+        if (!url) return;
+        navigator.clipboard.writeText(url).then(function() {
+          btnSalin.textContent = "✓ Tersalin";
+          setTimeout(function() { btnSalin.textContent = "📋 Salin Link"; }, 1600);
         });
       });
 
-      function keluarZego() {
-        if (zegoInstance && zegoInstance.destroy) {
-          zegoInstance.destroy();
-          zegoInstance = null;
-        }
-        document.getElementById("panel-video").classList.add("hidden");
-        document.getElementById("panel-setup").classList.remove("hidden");
-        document.getElementById("status-room").textContent = "Sesi selesai.";
-      }
-
-      document.getElementById("btn-keluar-zego").addEventListener("click", keluarZego);
-      loadCfg();
+      document.getElementById("btn-wa-gmeet").addEventListener("click", function() {
+        var url = String(inputUrl.value || "").trim();
+        var label = String(inputLabel.value || "").trim();
+        if (!url) return;
+        var judul = label ? " (" + label + ")" : "";
+        var pesan = "Halo! Link Google Meet ruang kelas online Mega Math" + judul + ":\n" + url;
+        window.open("https://wa.me/?text=" + encodeURIComponent(pesan), "_blank", "noopener,noreferrer");
+      });
     })();
   </script>
 </body>
