@@ -5,24 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#FB923C">
   <link rel="icon" type="image/png" href="favicon-megamath.png">
-  <title>Ruang Kelas Online - Mega Math</title>
+  <title>Ruang Kelas Online (ZEGOCLOUD) - Mega Math</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- ZEGOCLOUD Prebuilt Video Conference Kit -->
+  <script src="https://unpkg.com/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js"></script>
   <style>
     body { font-family: 'Nunito', sans-serif; }
   </style>
 </head>
 <body class="min-h-screen bg-[#FFFDF9] text-slate-800 px-3 py-4 sm:p-6">
 
-  <div class="max-w-xl mx-auto space-y-4">
+  <div class="max-w-6xl mx-auto space-y-4">
 
-    <!-- HEADER RUANG KELAS -->
+    <!-- HEADER -->
     <div class="bg-white border-[1.5px] border-orange-100 shadow-lg shadow-orange-500/5 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <img src="favicon-megamath.png" alt="Mega Math" class="w-10 h-9 object-contain mix-blend-multiply">
         <div>
           <h1 class="text-base sm:text-lg font-extrabold text-slate-800">Ruang Kelas Online • Mega Math</h1>
-          <p class="text-[11px] font-bold text-orange-600">Jitsi Meet Tab Baru • Gratis &amp; Tanpa Batas 5 Menit</p>
+          <p id="status-room" class="text-[11px] font-bold text-orange-600">ZEGOCLOUD Prebuilt • Siap untuk sesi 90 menit</p>
         </div>
       </div>
       <a href="guru.html"
@@ -31,135 +33,201 @@
       </a>
     </div>
 
-    <!-- PANEL UTAMA: BUKA JITSI MEET DI TAB BARU -->
-    <div class="bg-white border-[1.5px] border-orange-100 shadow-lg shadow-orange-500/5 rounded-3xl p-5 sm:p-6 space-y-4 text-xs">
-      <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-emerald-800 font-semibold leading-relaxed">
-        ✅ Karena dibuka langsung di <strong>tab baru Jitsi Meet</strong> (bukan <em>embed</em>), sesi belajar <strong>1 jam 30 menit (90 menit)</strong> aman tanpa kepotong batas 5 menit dan <strong>tidak perlu kartu kredit</strong>.
+    <!-- PANEL SETUP -->
+    <div id="panel-setup" class="bg-white border-[1.5px] border-orange-100 shadow-lg shadow-orange-500/5 rounded-3xl p-5 sm:p-6 max-w-xl mx-auto space-y-4 text-xs">
+      <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold leading-relaxed">
+        ⚠️ <strong>Catatan Keamanan:</strong> Untuk rilis publik di GitHub Pages, hindari menaruh <code>ServerSecret</code> di kode HTML. Pakai <strong>Kit Token</strong> dari backend/endpoint aman (atau isi manual di perangkat guru saat uji coba).
       </div>
 
-      <div>
-        <label class="block font-bold text-slate-600 mb-1">Kode Ruang Kelas (Unik per Sesi)</label>
-        <div class="flex gap-2">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">AppID ZEGOCLOUD (Angka)</label>
+          <input type="number" id="input-app-id" placeholder="Contoh: 123456789"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-orange-200 font-bold text-slate-800 focus:outline-none focus:border-orange-400">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Kode Room Kelas</label>
           <input type="text" id="input-room" placeholder="Contoh: 2026001"
             class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-orange-200 font-extrabold text-slate-800 focus:outline-none focus:border-orange-400">
-          <button type="button" id="btn-acak-room"
-            class="px-3.5 py-2.5 rounded-2xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-700 font-extrabold shrink-0 transition">
-            🎲 Acak
-          </button>
         </div>
-        <p class="text-[11px] font-semibold text-slate-400 mt-1">
-          Bisa pakai nomor paket soal (misal <code class="text-orange-600 font-bold">2026001</code>) atau nama siswa.
-        </p>
       </div>
 
-      <!-- PREVIEW LINK -->
-      <div class="p-3.5 rounded-2xl bg-orange-50/60 border border-orange-200/80 space-y-1.5">
-        <div class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Tujuan Ruang Jitsi Meet</div>
-        <div id="preview-jitsi-url" class="font-extrabold text-orange-700 break-all">https://meet.jit.si/MegaMathBimbel_...</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Nama Tampilan</label>
+          <input type="text" id="input-nama" placeholder="Contoh: Kak Fery / Siswa 5 SD"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-orange-200 font-bold text-slate-800 focus:outline-none focus:border-orange-400">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Kit Token (Dari Backend / Uji Coba)</label>
+          <input type="password" id="input-kit-token" placeholder="Tempel kitToken..."
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-orange-200 font-bold text-slate-800 focus:outline-none focus:border-orange-400">
+        </div>
       </div>
 
-      <!-- TOMBOL BUKA TAB BARU -->
-      <a id="btn-buka-jitsi" href="#" target="_blank" rel="noopener noreferrer"
-        class="block text-center w-full bg-gradient-to-br from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 active:scale-[0.98] text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-md shadow-orange-500/25 transition">
-        🎥 Buka Ruang Kelas di Tab Baru ↗
-      </a>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button type="button" id="btn-simpan-cfg"
+          class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold transition">
+          Simpan di Browser Ini
+        </button>
+        <button type="button" id="btn-mulai-zego"
+          class="flex-1 bg-gradient-to-br from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 text-white font-extrabold text-sm py-3 rounded-2xl shadow-md shadow-orange-500/25 transition">
+          🎥 Masuk Ruang Kelas
+        </button>
+      </div>
 
-      <!-- BAGIKAN LINK KE MURID -->
-      <div class="border-t border-orange-100 pt-4 space-y-2">
-        <div class="font-bold text-slate-600">Link Undangan untuk Murid (via WhatsApp):</div>
+      <!-- LINK UNDANGAN MURID -->
+      <div class="border-t border-orange-100 pt-3 space-y-2">
+        <div class="font-bold text-slate-600">Link Undangan Room untuk Murid:</div>
         <div class="flex gap-2">
           <input type="text" id="input-link-murid" readonly
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-700 text-[11px] focus:outline-none">
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-700 text-[11px]">
           <button type="button" id="btn-salin-link"
             class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold shrink-0 transition">
-            Salin Link
+            Salin
           </button>
         </div>
-        <button type="button" id="btn-kirim-wa"
-          class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold transition">
-          💬 Bagikan Link via WhatsApp
-        </button>
       </div>
     </div>
 
-    <!-- TIPS SINGKAT -->
-    <div class="bg-white border border-orange-100 rounded-2xl p-4 text-[11px] font-semibold text-slate-500 space-y-1">
-      <div class="font-extrabold text-slate-700">💡 Tips Saat Mulai Kelas:</div>
-      <p>1. Guru klik <strong>Buka Ruang Kelas di Tab Baru</strong> lebih dulu (jika Jitsi meminta login moderator di awal, cukup klik login Google sekali).</p>
-      <p>2. Klik <strong>Salin Link</strong> atau <strong>Bagikan via WhatsApp</strong> ke murid. Begitu murid klik, mereka langsung diarahkan ke room yang sama.</p>
+    <!-- CONTAINER VIDEO -->
+    <div id="panel-video" class="hidden space-y-3">
+      <div class="bg-white border-[1.5px] border-orange-200 rounded-3xl p-2 shadow-lg">
+        <div id="zego-root" class="w-full h-[76vh] min-h-[480px] rounded-2xl overflow-hidden bg-slate-900"></div>
+      </div>
+      <div class="flex justify-end">
+        <button type="button" id="btn-keluar-zego"
+          class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-extrabold text-xs transition">
+          Akhiri Sesi &amp; Kembali ke Setup
+        </button>
+      </div>
     </div>
 
   </div>
 
   <script>
     (function() {
+      var CFG_KEY = "megamath_zego_cfg";
+      var zegoInstance = null;
+
+      var inputAppId = document.getElementById("input-app-id");
       var inputRoom = document.getElementById("input-room");
-      var previewUrl = document.getElementById("preview-jitsi-url");
-      var btnBuka = document.getElementById("btn-buka-jitsi");
-      var inputLinkMurid = document.getElementById("input-link-murid");
-      var btnSalin = document.getElementById("btn-salin-link");
+      var inputNama = document.getElementById("input-nama");
+      var inputToken = document.getElementById("input-kit-token");
+      var inputLink = document.getElementById("input-link-murid");
 
       function bersihkanKode(raw) {
-        return String(raw || "")
-          .trim()
-          .replace(/[^a-zA-Z0-9_-]/g, "");
+        return String(raw || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
       }
 
-      function buatKodeAcak() {
-        var now = new Date();
-        var thn = String(now.getFullYear());
-        var rand = String(Math.floor(1000 + Math.random() * 9000));
-        return thn + rand;
+      function updateInviteLink() {
+        var room = bersihkanKode(inputRoom.value);
+        var appId = String(inputAppId.value || "").trim();
+        if (!room) {
+          inputLink.value = "";
+          return;
+        }
+        var url = window.location.origin + window.location.pathname + "?room=" + encodeURIComponent(room);
+        if (appId) url += "&appId=" + encodeURIComponent(appId);
+        inputLink.value = url;
       }
 
-      function updateLinks() {
-        var kode = bersihkanKode(inputRoom.value);
-        if (!kode) {
-          previewUrl.textContent = "Isi kode ruang terlebih dahulu...";
-          inputLinkMurid.value = "";
-          btnBuka.href = "#";
-          btnBuka.classList.add("opacity-50", "pointer-events-none");
+      function loadCfg() {
+        try {
+          var raw = localStorage.getItem(CFG_KEY);
+          if (raw) {
+            var cfg = JSON.parse(raw);
+            if (cfg.appId) inputAppId.value = cfg.appId;
+            if (cfg.room) inputRoom.value = cfg.room;
+            if (cfg.nama) inputNama.value = cfg.nama;
+            if (cfg.token) inputToken.value = cfg.token;
+          }
+        } catch (e) {}
+
+        var params = new URLSearchParams(window.location.search);
+        if (params.get("room")) inputRoom.value = bersihkanKode(params.get("room"));
+        if (params.get("appId")) inputAppId.value = params.get("appId").replace(/\D/g, "");
+        if (!inputRoom.value) inputRoom.value = "2026001";
+        updateInviteLink();
+      }
+
+      document.getElementById("btn-simpan-cfg").addEventListener("click", function() {
+        localStorage.setItem(CFG_KEY, JSON.stringify({
+          appId: String(inputAppId.value || "").trim(),
+          room: bersihkanKode(inputRoom.value),
+          nama: String(inputNama.value || "").trim(),
+          token: String(inputToken.value || "").trim()
+        }));
+        updateInviteLink();
+        alert("Konfigurasi ZEGOCLOUD tersimpan di browser ini.");
+      });
+
+      inputRoom.addEventListener("input", updateInviteLink);
+      inputAppId.addEventListener("input", updateInviteLink);
+
+      document.getElementById("btn-salin-link").addEventListener("click", function() {
+        if (!inputLink.value) return;
+        navigator.clipboard.writeText(inputLink.value);
+      });
+
+      document.getElementById("btn-mulai-zego").addEventListener("click", function() {
+        var appId = parseInt(inputAppId.value, 10);
+        var roomId = bersihkanKode(inputRoom.value);
+        var userName = String(inputNama.value || "").trim() || "Peserta Mega Math";
+        var kitToken = String(inputToken.value || "").trim();
+
+        if (!appId || !roomId || !kitToken) {
+          alert("Lengkapi AppID, Kode Room, dan Kit Token terlebih dahulu.");
+          return;
+        }
+        if (!window.ZegoUIKitPrebuilt) {
+          alert("SDK ZEGOCLOUD belum termuat. Cek koneksi internet.");
           return;
         }
 
-        var roomName = "MegaMathBimbel_" + kode;
-        var jitsiUrl = "https://meet.jit.si/" + roomName;
-        var inviteUrl = window.location.origin + window.location.pathname + "?room=" + encodeURIComponent(kode);
+        var userId = "mm_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
 
-        previewUrl.textContent = jitsiUrl;
-        btnBuka.href = jitsiUrl;
-        btnBuka.classList.remove("opacity-50", "pointer-events-none");
-        inputLinkMurid.value = inviteUrl;
-      }
+        document.getElementById("panel-setup").classList.add("hidden");
+        document.getElementById("panel-video").classList.remove("hidden");
+        document.getElementById("status-room").textContent = "Room Aktif: " + roomId;
 
-      // Ambil ?room=... dari URL kalau murid buka link undangan
-      var params = new URLSearchParams(window.location.search);
-      var roomFromUrl = bersihkanKode(params.get("room") || "");
-      inputRoom.value = roomFromUrl || buatKodeAcak();
-      updateLinks();
+        var root = document.getElementById("zego-root");
+        root.innerHTML = "";
 
-      inputRoom.addEventListener("input", updateLinks);
-
-      document.getElementById("btn-acak-room").addEventListener("click", function() {
-        inputRoom.value = buatKodeAcak();
-        updateLinks();
-      });
-
-      btnSalin.addEventListener("click", function() {
-        var url = inputLinkMurid.value;
-        if (!url) return;
-        navigator.clipboard.writeText(url).then(function() {
-          btnSalin.textContent = "Tersalin ✓";
-          setTimeout(function() { btnSalin.textContent = "Salin Link"; }, 1800);
+        zegoInstance = ZegoUIKitPrebuilt.create(kitToken);
+        zegoInstance.joinRoom({
+          container: root,
+          sharedLinks: [
+            {
+              name: "Link Undangan Mega Math",
+              url: inputLink.value || window.location.href
+            }
+          ],
+          scenario: {
+            mode: ZegoUIKitPrebuilt.OneONoneCall
+          },
+          showScreenSharingButton: true,
+          showPreJoinView: true,
+          turnOnMicrophoneWhenJoining: true,
+          turnOnCameraWhenJoining: true,
+          onLeaveRoom: function() {
+            keluarZego();
+          }
         });
       });
 
-      document.getElementById("btn-kirim-wa").addEventListener("click", function() {
-        var url = inputLinkMurid.value;
-        if (!url) return;
-        var pesan = "Halo! Ini link ruang kelas online Mega Math untuk sesi belajar hari ini:\n" + url;
-        window.open("https://wa.me/?text=" + encodeURIComponent(pesan), "_blank", "noopener,noreferrer");
-      });
+      function keluarZego() {
+        if (zegoInstance && zegoInstance.destroy) {
+          zegoInstance.destroy();
+          zegoInstance = null;
+        }
+        document.getElementById("panel-video").classList.add("hidden");
+        document.getElementById("panel-setup").classList.remove("hidden");
+        document.getElementById("status-room").textContent = "Sesi selesai.";
+      }
+
+      document.getElementById("btn-keluar-zego").addEventListener("click", keluarZego);
+      loadCfg();
     })();
   </script>
 </body>
