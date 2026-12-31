@@ -156,6 +156,10 @@
         callFrame.on("left-meeting", function() {
           keluarKelas();
         });
+        callFrame.on("error", function(e) {
+          console.error("Daily Error:", e);
+          alert("Error Daily.co: " + (e.errorMsg || JSON.stringify(e)));
+        });
       }
 
       function keluarKelas() {
