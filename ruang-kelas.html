@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FB923C">
+  <link rel="icon" type="image/png" href="favicon-megamath.png">
+  <title>Ruang Kelas Online - Mega Math</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Daily.co SDK -->
+  <script crossorigin src="https://unpkg.com/@daily-co/daily-js"></script>
+  <style>
+    body { font-family: 'Nunito', sans-serif; }
+    #daily-container iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: 1.25rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#FFFDF9] text-slate-800 px-3 py-4 sm:p-5">
+
+  <div class="max-w-6xl mx-auto space-y-4">
+
+    <!-- HEADER RUANG KELAS -->
+    <div class="bg-white border-[1.5px] border-orange-100 shadow-lg shadow-orange-500/5 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="favicon-megamath.png" alt="Mega Math" class="w-10 h-9 object-contain mix-blend-multiply">
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-800">Ruang Kelas Online • Mega Math</h1>
+          <p id="status-room" class="text-[11px] font-bold text-orange-600">Siap untuk sesi belajar 90 menit (tanpa batas 5 menit)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a id="btn-buka-tab-baru" href="#" target="_blank" rel="noopener noreferrer"
+          class="hidden text-xs font-extrabold px-3 py-2 rounded-xl border border-orange-200 text-orange-700 bg-orange-50 hover:bg-orange-100 transition">
+          ↗ Buka di Tab Baru
+        </a>
+        <a href="guru.html"
+          class="text-xs font-extrabold px-3.5 py-2 rounded-xl border border-orange-200 text-orange-600 bg-white hover:bg-orange-50 transition">
+          ← Kembali ke Guru
+        </a>
+      </div>
+    </div>
+
+    <!-- PANEL SETUP RUANG -->
+    <div id="panel-setup" class="bg-white border-[1.5px] border-orange-100 shadow-lg shadow-orange-500/5 rounded-3xl p-5 sm:p-6 max-w-lg mx-auto space-y-4 text-xs">
+      <div>
+        <label class="block font-bold text-slate-600 mb-1">Nama Tampilan (Guru / Murid)</label>
+        <input type="text" id="input-nama" placeholder="Contoh: Kak Budi / Andi (5 SD)"
+          class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-orange-200 font-bold text-slate-800 focus:outline-none focus:border-orange-400">
+      </div>
+
+      <div>
+        <label class="block font-bold text-slate-600 mb-1">Nama Room Daily.co</label>
+        <div class="flex items-center rounded-2xl border border-orange-200 overflow-hidden bg-white focus-within:border-orange-400">
+          <span class="px-3 py-2.5 bg-orange-50 text-orange-700 font-extrabold text-[11px] shrink-0">megamath.daily.co/</span>
+          <input type="text" id="input-room" placeholder="nama-room-kamu"
+            class="w-full px-3 py-2.5 font-extrabold text-slate-800 focus:outline-none">
+        </div>
+        <p class="text-[11px] font-semibold text-slate-400 mt-1">
+          Isi dengan <strong>nama room</strong> yang sudah kamu buat di dashboard Daily.co (tanpa spasi).
+        </p>
+      </div>
+
+      <button type="button" id="btn-mulai-kelas"
+        class="w-full bg-gradient-to-br from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 text-white font-extrabold text-sm py-3 rounded-2xl shadow-md shadow-orange-500/25 transition">
+        🎥 Masuk Ruang Kelas
+      </button>
+    </div>
+
+    <!-- AREA VIDEO CALL DAILY.CO -->
+    <div id="panel-video" class="hidden space-y-3">
+      <div class="bg-white border-[1.5px] border-orange-200 rounded-3xl p-2 shadow-lg">
+        <div id="daily-container" class="w-full h-[74vh] min-h-[460px] rounded-2xl overflow-hidden bg-slate-900"></div>
+      </div>
+
+      <!-- SHARE LINK KE MURID -->
+      <div class="bg-white border-[1.5px] border-orange-100 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="truncate">
+          <span class="font-bold text-slate-500">Link Undangan Murid:</span>
+          <span id="teks-link-murid" class="font-extrabold text-orange-600 ml-1 select-all">-</span>
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <button type="button" id="btn-salin-link"
+            class="px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold transition">
+            Salin Link
+          </button>
+          <button type="button" id="btn-keluar-kelas"
+            class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-extrabold transition">
+            Akhiri Sesi
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function() {
+      var DAILY_DOMAIN = "https://megamath.daily.co/";
+      var callFrame = null;
+
+      // Auto-isi nama room dari URL ?room=... kalau murid klik link undangan
+      var params = new URLSearchParams(window.location.search);
+      var roomFromUrl = params.get("room") || "";
+      if (roomFromUrl) {
+        document.getElementById("input-room").value = roomFromUrl;
+      }
+
+      function mulaiDaily() {
+        var nama = String(document.getElementById("input-nama").value || "").trim() || "Peserta Mega Math";
+        var roomSlug = String(document.getElementById("input-room").value || "")
+          .trim()
+          .replace(/^https?:\/\/megamath\.daily\.co\//i, "")
+          .replace(/[^a-zA-Z0-9_-]/g, "");
+
+        if (!roomSlug) {
+          alert("Isi nama room Daily.co kamu terlebih dahulu!");
+          return;
+        }
+
+        var roomUrl = DAILY_DOMAIN + roomSlug;
+        var inviteUrl = window.location.origin + window.location.pathname + "?room=" + encodeURIComponent(roomSlug);
+
+        document.getElementById("panel-setup").classList.add("hidden");
+        document.getElementById("panel-video").classList.remove("hidden");
+        document.getElementById("status-room").textContent = "Room Aktif: megamath.daily.co/" + roomSlug;
+        document.getElementById("teks-link-murid").textContent = inviteUrl;
+
+        var tabBtn = document.getElementById("btn-buka-tab-baru");
+        tabBtn.href = roomUrl;
+        tabBtn.classList.remove("hidden");
+
+        var container = document.getElementById("daily-container");
+        container.innerHTML = "";
+
+        callFrame = window.DailyIframe.createFrame(container, {
+          iframeStyle: {
+            width: "100%",
+            height: "100%",
+            border: "0",
+            borderRadius: "1rem"
+          },
+          showLeaveButton: true,
+          showFullscreenButton: true
+        });
+
+        callFrame.join({
+          url: roomUrl,
+          userName: nama
+        });
+
+        callFrame.on("left-meeting", function() {
+          keluarKelas();
+        });
+      }
+
+      function keluarKelas() {
+        if (callFrame) {
+          callFrame.destroy();
+          callFrame = null;
+        }
+        document.getElementById("panel-video").classList.add("hidden");
+        document.getElementById("panel-setup").classList.remove("hidden");
+        document.getElementById("btn-buka-tab-baru").classList.add("hidden");
+        document.getElementById("status-room").textContent = "Sesi selesai. Masukkan nama room untuk mulai lagi.";
+      }
+
+      document.getElementById("btn-mulai-kelas").addEventListener("click", mulaiDaily);
+      document.getElementById("btn-keluar-kelas").addEventListener("click", keluarKelas);
+
+      document.getElementById("btn-salin-link").addEventListener("click", function() {
+        var url = document.getElementById("teks-link-murid").textContent;
+        if (!url || url === "-") return;
+        navigator.clipboard.writeText(url).then(function() {
+          var btn = document.getElementById("btn-salin-link");
+          btn.textContent = "Tersalin ✓";
+          setTimeout(function() { btn.textContent = "Salin Link"; }, 1800);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
